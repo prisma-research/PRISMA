@@ -1,0 +1,11 @@
+# Retrieval preset with 20 candidates and no reranker.
+
+use_retrieval: true
+dataset_name: vector
+device: cpu
+
+retrieval_params:
+  top_k: 20
+  nprobe: 256
+  rerank: false
+  hybrid_alpha: 0.65

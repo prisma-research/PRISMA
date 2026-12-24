@@ -1,0 +1,43 @@
+# Inspector GRPO continuation from a local SFT checkpoint.
+# The launcher consumes the input selection and reward settings below.
+num_gpus: 1
+expected_prompts: 2642
+max_none: 900
+reward_funcs: [stage_match_reward]
+
+# TRL 1.6.0. The explicit step limit takes precedence over the epoch setting.
+# 200 updates x 32 completions / 8 generations = 800 prompt draws (~0.303 epochs).
+max_steps: 200
+num_train_epochs: 1.0
+per_device_train_batch_size: 8
+gradient_accumulation_steps: 4
+num_generations: 8
+generation_batch_size: 32
+max_completion_length: 200
+shuffle_dataset: true
+temperature: 1.0
+top_k: 20
+top_p: 0.9
+use_vllm: false
+loss_type: dapo
+scale_rewards: group
+beta: 0.0
+epsilon: 0.2
+learning_rate: 3.0e-6
+lr_scheduler_type: linear
+warmup_steps: 0
+optim: adafactor
+max_grad_norm: 1.0
+weight_decay: 0.0
+gradient_checkpointing: true
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+bf16: true
+seed: 42
+logging_steps: 1
+save_strategy: steps
+save_steps: 50
+save_total_limit: 2
+report_to: []
+log_completions: false
+push_to_hub: false

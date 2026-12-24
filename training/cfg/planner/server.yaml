@@ -1,0 +1,28 @@
+# ========================================
+# Planner Server Configuration
+# For swift deploy wrapper
+# ========================================
+
+# Model to serve (use --model to override)
+model: checkpoints/PRISMA-Planner-Qwen3-4B
+  # Options:
+  # - Qwen/Qwen3-4B-Instruct-2507 (base model, port 8003)
+
+# Server settings (use --port to override)
+port: 8001
+host: 0.0.0.0
+
+# Model settings
+torch_dtype: bfloat16
+use_hf: true
+
+# vLLM settings - optimized for running 2 servers on same GPUs
+infer_backend: vllm
+vllm_gpu_memory_utilization: 0.45
+vllm_max_model_len: 4096
+vllm_max_num_seqs: 64
+vllm_tensor_parallel_size: 2
+vllm_enable_prefix_caching: true
+
+# GPU assignment (comma-separated, e.g., "0,1")
+cuda_visible_devices: "0,1"

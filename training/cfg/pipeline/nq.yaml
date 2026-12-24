@@ -1,0 +1,38 @@
+# ========================================
+# Natural Questions Dataset
+# ========================================
+#
+# Pass these options to the training trace collector on the command line.
+
+# Dataset Configuration
+dataset_name: naturalquestions
+dataset_source: google-research-datasets/natural_questions
+dataset_path: data/naturalquestions/dev.jsonl
+num_samples: 500
+output_dir: data/output/nq_v35
+
+# Model Checkpoints
+planner_model: checkpoints/PRISMA-Planner-Qwen3-4B
+solver_model: checkpoints/PRISMA-Solver-Qwen3-4B
+inspector_model: Qwen/Qwen3-4B-Instruct-2507
+
+# Server Configuration (unique ports for NQ)
+planner_port: 8031
+solver_port: 8032
+inspector_port: 8033
+retriever_port: 8012
+
+# Retrieval Configuration (3-stage)
+retrieval_mode: 3stage
+stage1_k: 100  # Dense retrieval
+stage2_k: 30   # Sparse retrieval
+top_k: 10      # Final top-k after reranking
+
+# Inspection Configuration
+max_retrieval_expansion: 4
+max_accumulated_docs: 20
+solver_max_docs: 20
+posthoc_max_expansion: 4
+ref_max_chars: 0
+ref1_max_docs: 20  # Plan/Retrieval inspection
+ref2_max_docs: 20  # Execution inspection

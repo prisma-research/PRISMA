@@ -1,0 +1,45 @@
+# ========================================
+# Planner Question Filtering Configuration
+# Uses GPU 0,1 for base model inference, GPU 2,3 for judge server
+# ========================================
+
+# Base model for inference
+model: Qwen/Qwen3-4B-Instruct-2507
+torch_dtype: bfloat16
+use_hf: true
+
+# Input dataset
+val_dataset: data/data_train/planner_grpo/planner_grpo_train.jsonl
+
+# Output paths
+output_dir: data/output/planner_filtering
+filtered_output: data/data_train/planner_grpo/planner_grpo_train_filtered.jsonl
+
+# Inference Backend (vLLM)
+infer_backend: vllm
+vllm_gpu_memory_utilization: 0.85
+vllm_max_model_len: 8192
+vllm_max_num_seqs: 256
+vllm_tensor_parallel_size: 2
+
+# Generation Parameters
+max_new_tokens: 512
+temperature: 0.7
+top_k: 0
+top_p: 0.9
+repetition_penalty: 1.0
+num_beams: 1
+stop_words: ["<|im_end|>", "<|endoftext|>"]
+
+# Judge Model Configuration
+judge_model: Qwen3-30B-A3B-Instruct-2507
+
+# Batch Evaluation Settings
+use_batch_judge: true
+batch_eval_workers: 16
+
+# Filtering Parameters
+failure_ratio: 0.8  # Target ~80% failure cases
+
+# Misc
+seed: 42

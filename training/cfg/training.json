@@ -1,0 +1,92 @@
+{
+  "reference": "arXiv:2601.05465v3, Appendix A, Table XVII",
+  "shared": {
+    "base_model": "Qwen3-4B-Instruct",
+    "algorithm": "GRPO",
+    "full_parameter": true,
+    "learning_rate": 3e-6,
+    "epsilon": 0.2,
+    "temperature": 1.0,
+    "top_k": 20,
+    "top_p": 0.9,
+    "corpus": "DPR Wikipedia (21M passages)",
+    "retriever": "BGE-M3",
+    "reranker": "BGE-reranker-v2-m3",
+    "judge": "Qwen3-30B-A3B-Instruct-2507",
+    "audit_teacher": "Qwen3-Max"
+  },
+  "agents": {
+    "Planner": {
+      "stage": 1,
+      "prompts": 8563,
+      "epochs": 2,
+      "gpus": 4,
+      "batch_per_device": 4,
+      "gradient_accumulation": 32,
+      "sampled": 8,
+      "used": 8,
+      "global_batch": 512,
+      "aggregation": "sequence_mean",
+      "kl_beta": 0.04,
+      "effective_samples": 68504,
+      "steps": 266,
+      "reward": {
+        "format": 1.0,
+        "count": 2.0,
+        "judge": 0.5,
+        "criteria": [
+          "qualifier_preservation",
+          "entity_binding",
+          "disambiguation",
+          "dependency_logic"
+        ]
+      }
+    },
+    "Solver": {
+      "stage": 1,
+      "prompts": 20000,
+      "epochs": 1,
+      "gpus": 4,
+      "batch_per_device": 4,
+      "gradient_accumulation": 32,
+      "sampled": 8,
+      "used": 8,
+      "global_batch": 512,
+      "aggregation": "sequence_mean",
+      "kl_beta": 0.04,
+      "effective_samples": 160000,
+      "steps": 312,
+      "reward": {
+        "format": 1.0,
+        "accuracy": 1.0,
+        "relevance": 1.0,
+        "citation": {"exact": 1.0, "partial": 0.5, "disjoint": 0.0}
+      }
+    },
+    "Inspector": {
+      "stage": 2,
+      "frozen": ["Planner", "Solver"],
+      "trajectory_selection": "teacher_guided_normalized_exact_match",
+      "prompts": 2642,
+      "epochs": 0.3,
+      "gpus": 1,
+      "batch_per_device": 8,
+      "gradient_accumulation": 4,
+      "sampled": 8,
+      "used": 8,
+      "global_batch": 32,
+      "aggregation": "global_token_mean",
+      "kl_beta": 0.0,
+      "effective_samples": 6400,
+      "steps": 200,
+      "reward": {
+        "format": 0.5,
+        "detection": 2.0,
+        "length": 0.5,
+        "no_error_max_words": 3,
+        "error_min_words": 15,
+        "error_max_words": 50
+      }
+    }
+  }
+}

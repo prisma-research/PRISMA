@@ -1,0 +1,34 @@
+# ========================================
+# Inspector Configuration
+# ========================================
+
+# Server Configuration (shares with solver)
+server_url: "http://localhost:8002/v1"
+
+# Generation Parameters
+temperature: 0.3  # Lower for deterministic inspection
+max_tokens: 1024
+top_p: 0.9
+
+# Stage 1: Local Inspection (Plan Validation)
+local_inspection:
+  enabled: true
+  max_retries: 3
+  strict_validation: true
+
+# Stage 2: Shortcut Inspection (Memory Lookup)
+shortcut_inspection:
+  enabled: true
+  use_llm_matching: true
+  confidence_threshold: "high"  # high, medium, low
+  similarity_threshold: 0.8     # For fuzzy matching
+
+# Stage 3: Global Inspection (Trajectory Analysis)
+global_inspection:
+  enabled: true
+  analyze_on_success: true  # Also analyze successful runs
+  use_corrected_answer: true  # Replace final answer if correction found
+
+# Logging
+log_inspections: true
+log_level: INFO

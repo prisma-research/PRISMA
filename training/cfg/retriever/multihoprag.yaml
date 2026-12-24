@@ -1,0 +1,38 @@
+# MultiHopRAG Three-Stage Retrieval Configuration
+# Stage 1: Dense (FAISS flat) → Stage 2: Sparse (BGE-M3 lexical) → Stage 3: Reranker
+
+use_retrieval: true
+
+# Index location
+dataset_name: corpus/multihoprag
+
+# Index files (relative to data/corpus/multihoprag/)
+index_file: faiss_index.bin
+metadata_file: passages_metadata.jsonl
+config_file: index_config.json
+sparse_file: sparse_weights.npz  # Pre-computed sparse representations
+
+# Encoder device
+device: cuda
+
+# Encoder model (used for dynamic sparse if needed)
+encoder_model: BAAI/bge-m3
+
+# Retrieval parameters (adjusted for small corpus of 609 documents)
+retrieval_params:
+  # Final output
+  top_k: 10                 # Return top-10 documents
+
+  # Stage 1: Dense retrieval (FAISS flat index)
+  stage1_k: 50              # Retrieve 50 candidates (reduced from 100 for small corpus)
+  nprobe: null              # Not applicable for flat index (exact search)
+
+  # Stage 2: Sparse reranking
+  stage2_k: 20              # Keep top-20 after sparse reranking (reduced from 30)
+  use_sparse: true          # Enable sparse reranking
+  hybrid_alpha: 0.65        # 65% dense + 35% sparse
+  dynamic_sparse: false     # Use precomputed sparse matrix (faster for small corpus)
+
+  # Stage 3: Cross-encoder reranking
+  use_reranker: true        # Enable cross-encoder reranking
+  reranker_model: BAAI/bge-reranker-v2-m3

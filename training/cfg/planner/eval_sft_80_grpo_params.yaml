@@ -1,0 +1,40 @@
+# ========================================
+# Planner Inference Test
+# Using GRPO generation parameters (temperature=1.0)
+# ========================================
+
+model: Qwen/Qwen3-4B-Instruct-2507
+ckpt_dir: checkpoints/Planner-SFT-Eval
+torch_dtype: bfloat16
+use_hf: true
+
+# Planner evaluation input
+val_dataset: data/data_conversation/musique/planner_test.jsonl
+
+# Inference Backend
+infer_backend: vllm
+
+# vLLM Settings (single GPU)
+vllm_gpu_memory_utilization: 0.85
+vllm_max_model_len: 8192
+vllm_max_num_seqs: 256
+vllm_tensor_parallel_size: 1
+
+# Generation Parameters (MATCHING GRPO ROLLOUT)
+max_new_tokens: 256
+temperature: 1.0  # Same as GRPO (was 0.7 in eval_sft_80.yaml)
+top_k: 20        # Same as GRPO (was 0 in eval_sft_80.yaml)
+top_p: 0.9       # Same as GRPO
+repetition_penalty: 1.0
+num_beams: 1
+
+# Stop tokens
+stop_words: ["<|im_end|>", "<|endoftext|>"]
+
+# Enable judge evaluation to compare
+use_batch_judge: true
+judge_model: Qwen3-30B-A3B-Instruct-2507
+batch_eval_workers: 32
+
+# Misc
+seed: 42

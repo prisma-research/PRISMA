@@ -1,0 +1,45 @@
+# ========================================
+# Pipeline Evaluation Configuration
+# Plan → Retrieve → Execute workflow
+# ========================================
+
+# Model Checkpoints
+planner_model: checkpoints/PRISMA-Planner-Qwen3-4B
+solver_model: checkpoints/PRISMA-Solver-Qwen3-4B
+
+# Server Configuration
+planner_port: 8001
+solver_port: 8002
+
+# GPU Configuration
+# Both models share GPUs since they're called sequentially
+gpu_ids: "0,1"
+gpu_memory_utilization: 0.45  # Each model gets 45% of GPU memory
+
+# vLLM Settings
+vllm_max_model_len_planner: 4096
+vllm_max_model_len_solver: 8192
+
+# Generation Parameters
+max_new_tokens: 512
+temperature: 0.7
+top_p: 0.9
+
+# Retrieval Configuration
+retrieval_top_k: 10
+
+# Dataset
+eval_dataset: data/data_conversation/pipeline/musique_test.jsonl
+# Source dataset (for preprocessing)
+source_dataset: data/data_conversation/musique/test.jsonl
+
+# Output
+output_dir: data/output/pipeline  # Will append timestamp automatically
+
+# Judge Evaluation (optional)
+use_judge: false
+judge_model: Qwen3-30B-A3B-Instruct-2507
+judge_port: 8000
+
+# Logging
+log_level: INFO

@@ -1,0 +1,37 @@
+# PRISMA Three-Stage Retrieval Configuration
+# Stage 1: Dense (FAISS IVF) → Stage 2: Sparse (BGE-M3 lexical) → Stage 3: Reranker
+
+use_retrieval: true
+
+# Index location
+dataset_name: vector
+
+# Index files (relative to data/vector/)
+index_file: faiss_index.bin
+metadata_file: passages_metadata.jsonl
+config_file: index_config.json
+sparse_file: sparse_weights.npz  # Pre-computed sparse representations
+
+# Encoder device
+device: cpu
+
+# Encoder model (used for dynamic sparse if needed)
+encoder_model: BAAI/bge-m3
+
+retrieval_params:
+  # Final output
+  top_k: 10                 # Return top-10 documents
+
+  # Stage 1: Dense retrieval (FAISS)
+  stage1_k: 100             # Retrieve 100 candidates from FAISS
+  nprobe: 128               # Search 128 clusters (IVF index)
+
+  # Stage 2: Sparse reranking
+  stage2_k: 30              # Keep top-30 after sparse reranking
+  use_sparse: true          # Enable sparse reranking
+  hybrid_alpha: 0.65        # 65% dense + 35% sparse
+  dynamic_sparse: true      # Compute sparse on-the-fly if not precomputed
+
+  # Stage 3: Cross-encoder reranking
+  use_reranker: true        # Enable cross-encoder reranking
+  reranker_model: BAAI/bge-reranker-v2-m3
