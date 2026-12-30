@@ -10,8 +10,19 @@ model weights, index or Wikipedia passages.
 Use a separate Python 3.10+ environment with a PyTorch build for your device.
 Install the service dependencies with `python -m pip install -r retrieval/requirements.txt`.
 
-The [corpus preparation commands](../training/README.md#prepare-training-inputs)
-produce `faiss_index.bin` and `passages_metadata.jsonl` in `training/data/vector/`.
+Download the 21M-passage DPR Wikipedia corpus
+([`psgs_w100.tsv.gz`](https://dl.fbaipublicfiles.com/dpr/wikipedia_split/psgs_w100.tsv.gz),
+~4.4 GB compressed / ~13 GB uncompressed, `21,015,324` passages from
+[facebookresearch/DPR](https://github.com/facebookresearch/DPR)) into `training/data/`:
+
+```bash
+mkdir -p training/data
+curl -L https://dl.fbaipublicfiles.com/dpr/wikipedia_split/psgs_w100.tsv.gz -o training/data/psgs_w100.tsv.gz
+gzip -d training/data/psgs_w100.tsv.gz
+```
+
+Then run the [corpus preparation commands](../training/README.md#prepare-training-inputs)
+to produce `faiss_index.bin` and `passages_metadata.jsonl` in `training/data/vector/`.
 Supply four paths on your machine.
 
 * `INDEX` points to a trusted FAISS inner-product index of normalized BGE-M3
@@ -23,10 +34,10 @@ Supply four paths on your machine.
   Keep the original indexing order. An optional `--offsets FILE` takes a
   one-dimensional NumPy integer array in NPY format containing the starting
   byte position of each line. Otherwise startup scans the file once.
-* `ENCODER` is the local BAAI/bge-m3 directory, including its tokenizer,
-  model weights, `sparse_linear.pt` and `colbert_linear.pt`.
-* `RERANKER` is the local BAAI/bge-reranker-v2-m3 directory with tokenizer
-  and sequence classifier weights.
+* `ENCODER` is the local [BAAI/bge-m3](https://huggingface.co/BAAI/bge-m3) directory,
+  including its tokenizer, model weights, `sparse_linear.pt` and `colbert_linear.pt`.
+* `RERANKER` is the local [BAAI/bge-reranker-v2-m3](https://huggingface.co/BAAI/bge-reranker-v2-m3)
+  directory with tokenizer and sequence classifier weights.
 
 Allow enough memory for the index plus model and metadata overhead. The
 reference index alone occupies roughly 86 GB. The service memory-maps passage

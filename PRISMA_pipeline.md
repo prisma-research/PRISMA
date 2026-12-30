@@ -24,7 +24,7 @@ CUDA_VISIBLE_DEVICES=1 vllm serve weights/PRISMA-Solver-Qwen3-4B --served-model-
 CUDA_VISIBLE_DEVICES=2 vllm serve weights/PRISMA-Inspector-Qwen3-4B --served-model-name inspector --host 127.0.0.1 --port 32703 --dtype bfloat16 --max-model-len 8192 --seed 42
 ```
 
-Follow the [retrieval setup](retrieval/README.md#setup) to start the fourth service on port 32704. Check that the model names are `planner`, `solver` and `inspector`, and that retrieval reports `healthy` in `3stage` mode.
+Follow the [retrieval setup](retrieval/README.md#setup) to download the 21M-passage [DPR Wikipedia corpus (`psgs_w100.tsv.gz`)](https://dl.fbaipublicfiles.com/dpr/wikipedia_split/psgs_w100.tsv.gz), build the BGE-M3 index, and start the fourth service on port 32704. Check that the model names are `planner`, `solver` and `inspector`, and that retrieval reports `healthy` in `3stage` mode.
 
 ```bash
 for port in 32701 32702 32703; do

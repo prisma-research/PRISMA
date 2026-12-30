@@ -96,9 +96,19 @@ estimates subquestion counts for unmatched examples. To supply annotations,
 run `python -m src.preprocess.dataset.planner_dataset_generator --annotated-data-path PATH`
 after preparing the Solver pool. The reward code accepts numeric citation lists and document tags.
 
-For corpus preparation, place the DPR passage file at `data/psgs_w100.tsv`
-and run `python -m src.preprocess.corpus.ingest`. To rebuild the sparse index
-separately, run `bash scripts/preprocess/run_sparse_build_multigpu.sh`.
+For corpus preparation, download the 21M-passage DPR Wikipedia split
+([`psgs_w100.tsv.gz`](https://dl.fbaipublicfiles.com/dpr/wikipedia_split/psgs_w100.tsv.gz)
+from [facebookresearch/DPR](https://github.com/facebookresearch/DPR)), unpack it
+to `data/psgs_w100.tsv`, and run `python -m src.preprocess.corpus.ingest`:
+
+```bash
+mkdir -p data
+curl -L https://dl.fbaipublicfiles.com/dpr/wikipedia_split/psgs_w100.tsv.gz -o data/psgs_w100.tsv.gz
+gzip -d data/psgs_w100.tsv.gz
+python -m src.preprocess.corpus.ingest
+```
+
+To rebuild the sparse index separately, run `bash scripts/preprocess/run_sparse_build_multigpu.sh`.
 
 For MultiHopRAG, prepare `data/corpus/multihoprag/corpus.jsonl` with
 `id`, `title` and `text`. Run `python -m src.preprocess.corpus.ingest --config pipeline/ingestion_multihoprag`

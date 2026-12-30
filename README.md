@@ -43,6 +43,10 @@ Memory is off by default. Add `--enable-memory` to reuse answers across question
 
 The [Hugging Face model hub](https://huggingface.co/Ameame1002/PRISMA) hosts the finalized BF16 checkpoints (`PRISMA-Planner-Qwen3-4B`, `PRISMA-Solver-Qwen3-4B`, and `PRISMA-Inspector-Qwen3-4B`) together with their training logs. All presets under [`training/cfg/`](training/cfg/training.json) reproduce the exact training configurations of these checkpoints (see [Training](training/README.md)).
 
+## Knowledge corpus
+
+Retrieval uses the standard 21M-passage DPR Wikipedia dump (`21,015,324` passages from the December 2018 English Wikipedia snapshot), available directly from [Meta DPR (`psgs_w100.tsv.gz`, ~4.4 GB compressed)](https://dl.fbaipublicfiles.com/dpr/wikipedia_split/psgs_w100.tsv.gz) ([facebookresearch/DPR](https://github.com/facebookresearch/DPR)), indexed with [BAAI/bge-m3](https://huggingface.co/BAAI/bge-m3) and reranked with [BAAI/bge-reranker-v2-m3](https://huggingface.co/BAAI/bge-reranker-v2-m3). See [Retrieval](retrieval/README.md#setup) and [Training](training/README.md#prepare-training-inputs) for download and indexing commands.
+
 ## Offline tests
 
 ```bash
