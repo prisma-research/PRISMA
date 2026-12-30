@@ -1,0 +1,131 @@
+# Qwen3-4B-Instruct Full SFT Training Config
+# Full parameter fine-tuning for cold start before GRPO training
+# Optimized for multi-hop QA reasoning
+
+# ========================
+# Model Configuration
+# ========================
+model: Qwen/Qwen3-4B-Instruct-2507
+model_revision: main
+torch_dtype: bfloat16
+use_hf: true  # Use HuggingFace model loading
+
+# Attention implementation (flash_attn recommended for A100)
+attn_impl: flash_attn
+
+# ========================
+# Training Type: FULL Fine-tuning
+# ========================
+# Using full parameter fine-tuning (NOT LoRA) for cold start
+train_type: full  # Full parameter fine-tuning
+
+# ========================
+# Dataset Configuration
+# ========================
+# Prepared by dataset_generator_sft in direct mode.
+dataset: data/data_train/sft/sft_2000.jsonl
+val_dataset: []  # Can add validation split if needed
+dataset_num_proc: 8  # Parallel data processing
+max_length: 8192  # Maximum sequence length
+
+# Packing for efficiency (requires flash_attn)
+packing: false
+
+# ========================
+# Training Arguments - Full Fine-tuning
+# ========================
+# Compute & Memory
+bf16: true
+fp16: false
+gradient_checkpointing: true
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+
+# Batch size & Gradient accumulation
+# Optimized for 2x H100 with ZeRO-2
+per_device_train_batch_size: 4  # Increased from 2 (more memory with ZeRO-2)
+per_device_eval_batch_size: 4
+gradient_accumulation_steps: 8  # Decreased from 16 (effective batch = 4 * 8 * 2 = 64)
+
+# Learning rate & Optimization
+# Lower learning rate for full fine-tuning
+learning_rate: 5.0e-6  # Lower LR for full parameter training
+lr_scheduler_type: cosine
+warmup_ratio: 0.05  # Increased warmup for stability
+weight_decay: 0.01
+max_grad_norm: 1.0
+
+# Optimizer settings for full fine-tuning
+optim: adamw_torch
+adam_beta1: 0.9
+adam_beta2: 0.999
+adam_epsilon: 1.0e-8
+
+# Training duration - Cold start for GRPO
+# Shorter training since this is just for initialization
+num_train_epochs: 4
+max_steps: -1  # -1 means use num_train_epochs
+save_total_limit: 3
+
+# ========================
+# Evaluation & Logging
+# ========================
+do_eval: false  # Disabled since no validation dataset
+eval_strategy: "no"
+save_strategy: steps
+#save_steps: 50  # Save every 50 steps
+logging_steps: 1  # Log every step for frequent TensorBoard updates
+logging_first_step: true
+logging_strategy: steps  # Ensure logging happens at specified steps
+
+# Metrics & Monitoring (disabled without validation set)
+# metric_for_best_model: loss
+# greater_is_better: false
+# load_best_model_at_end: true
+
+# ========================
+# Inference Backend (Optional)
+# ========================
+# Use vLLM for faster evaluation inference (optional)
+# Note: SFT training itself doesn't use vLLM, only evaluation
+# infer_backend: vllm  # Uncomment to enable vLLM for eval
+# vllm_gpu_memory_utilization: 0.3  # Conservative for training
+# vllm_max_model_len: 2048  # Match max_length
+
+# ========================
+# Output & Checkpointing
+# ========================
+output_dir: checkpoints/Qwen3-4B-Instruct-SFT-ColdStart
+overwrite_output_dir: false
+save_only_model: false
+
+# ========================
+# Reporting & Logging
+# ========================
+report_to:
+  - tensorboard
+log_level: info
+
+# ========================
+# System & Performance
+# ========================
+seed: 42
+dataloader_num_workers: 4
+dataloader_pin_memory: true
+ddp_find_unused_parameters: false
+
+# DeepSpeed configuration for full fine-tuning
+# ZeRO-2 is faster and sufficient for 4B models on H100
+deepspeed: cfg/deepspeed/ds_config_zero2.json  # Use ZeRO-2 for better performance
+
+# ========================
+# Advanced Options
+# ========================
+# Model saving - save full model for GRPO initialization
+save_safetensors: true
+
+# Resume from checkpoint (if needed)
+
+# Offline training (if needed)
+# check_model: false
+# local_repo_path: /path/to/local/repo

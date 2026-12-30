@@ -1,0 +1,39 @@
+{
+  "public_release": {
+    "repo": "Ameame1002/PRISMA",
+    "sha256": {
+      "PRISMA-Inspector-Qwen3-4B/model.safetensors": "6c800a665f6fe24d7b70e886dae974fbbe46020b8841f294f85a658b0061d5c0",
+      "PRISMA-Planner-Qwen3-4B/model-00001-of-00002.safetensors": "0e57dfcd85b40fc2223242460df519e21a3fc257751048257b231bbd31a59620",
+      "PRISMA-Planner-Qwen3-4B/model-00002-of-00002.safetensors": "244ed85dc4d896e3a0bb874b9624a8556e03b3749c92fcde10c53eec29ebb5d3",
+      "PRISMA-Solver-Qwen3-4B/model-00001-of-00002.safetensors": "92a4e80311b1c254f89a3876dde6e7b8d06bd8c1226f0543112bd301977b4df3",
+      "PRISMA-Solver-Qwen3-4B/model-00002-of-00002.safetensors": "31d29e62af2c7c6f53cc9106a1e3ae60839be834d873565f99f3a7d54e932902"
+    },
+    "metadata_sha256": {
+      "PRISMA-Inspector-Qwen3-4B/chat_template.jinja": "64f85b198065d0fba2a81f37e10ed68161ce2c19a754c7100e67e0ca2ee9c326",
+      "PRISMA-Inspector-Qwen3-4B/config.json": "200aa22dd74053956cca0b7ed456265aea073d6abc1ea430b9bbdd920e72cb85",
+      "PRISMA-Inspector-Qwen3-4B/generation_config.json": "67d53768983f3ccbbfeb5cb4b06489b1c7e0d90b05f5b607eecd048216636e86",
+      "PRISMA-Inspector-Qwen3-4B/tokenizer.json": "be75606093db2094d7cd20f3c2f385c212750648bd6ea4fb2bf507a6a4c55506",
+      "PRISMA-Inspector-Qwen3-4B/tokenizer_config.json": "269af7cf337db43113d169d939ccbbaee873579597fe93358b523f27fb6c9ccc",
+      "PRISMA-Planner-Qwen3-4B/added_tokens.json": "c0284b582e14987fbd3d5a2cb2bd139084371ed9acbae488829a1c900833c680",
+      "PRISMA-Planner-Qwen3-4B/chat_template.jinja": "64f85b198065d0fba2a81f37e10ed68161ce2c19a754c7100e67e0ca2ee9c326",
+      "PRISMA-Planner-Qwen3-4B/config.json": "1df4243a0286f77145c3befa0ac27a2a4d543ead0d3dcacaf7a3c428ea97e1df",
+      "PRISMA-Planner-Qwen3-4B/generation_config.json": "4d9818c3d27895c0058828a5f68bc7a4de80c3ae1bcdac90936ce24178063f59",
+      "PRISMA-Planner-Qwen3-4B/merges.txt": "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5",
+      "PRISMA-Planner-Qwen3-4B/model.safetensors.index.json": "7a487b18f5c2c64efada003845be17ce6ac7e324cac65ebc507c23c4f0860344",
+      "PRISMA-Planner-Qwen3-4B/special_tokens_map.json": "76862e765266b85aa9459767e33cbaf13970f327a0e88d1c65846c2ddd3a1ecd",
+      "PRISMA-Planner-Qwen3-4B/tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+      "PRISMA-Planner-Qwen3-4B/tokenizer_config.json": "4b5f2f80f84faefe8420e1616671adb1dd3d7e632038d34b1f0e3a1363a51059",
+      "PRISMA-Planner-Qwen3-4B/vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910",
+      "PRISMA-Solver-Qwen3-4B/added_tokens.json": "c0284b582e14987fbd3d5a2cb2bd139084371ed9acbae488829a1c900833c680",
+      "PRISMA-Solver-Qwen3-4B/chat_template.jinja": "64f85b198065d0fba2a81f37e10ed68161ce2c19a754c7100e67e0ca2ee9c326",
+      "PRISMA-Solver-Qwen3-4B/config.json": "1df4243a0286f77145c3befa0ac27a2a4d543ead0d3dcacaf7a3c428ea97e1df",
+      "PRISMA-Solver-Qwen3-4B/generation_config.json": "4d9818c3d27895c0058828a5f68bc7a4de80c3ae1bcdac90936ce24178063f59",
+      "PRISMA-Solver-Qwen3-4B/merges.txt": "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5",
+      "PRISMA-Solver-Qwen3-4B/model.safetensors.index.json": "7a487b18f5c2c64efada003845be17ce6ac7e324cac65ebc507c23c4f0860344",
+      "PRISMA-Solver-Qwen3-4B/special_tokens_map.json": "76862e765266b85aa9459767e33cbaf13970f327a0e88d1c65846c2ddd3a1ecd",
+      "PRISMA-Solver-Qwen3-4B/tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+      "PRISMA-Solver-Qwen3-4B/tokenizer_config.json": "4b5f2f80f84faefe8420e1616671adb1dd3d7e632038d34b1f0e3a1363a51059",
+      "PRISMA-Solver-Qwen3-4B/vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+    }
+  }
+}

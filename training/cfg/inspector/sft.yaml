@@ -1,0 +1,116 @@
+# Qwen3-4B-Instruct Inspector Full SFT Training Config
+# Full parameter fine-tuning for inspector cold start before GRPO training
+# Optimized for error detection in plan/retrieval and execution stages
+
+# ========================
+# Model Configuration
+# ========================
+model: Qwen/Qwen3-4B-Instruct-2507
+model_revision: main
+torch_dtype: bfloat16
+use_hf: true  # Use HuggingFace model loading
+
+# Attention implementation (flash_attn recommended for A100)
+attn_impl: flash_attn
+
+# ========================
+# Training Type: FULL Fine-tuning
+# ========================
+# Using full parameter fine-tuning (NOT LoRA) for cold start
+train_type: full  # Full parameter fine-tuning
+
+# ========================
+# Dataset Configuration
+# ========================
+# Custom dataset path - uses simplified inspector SFT dataset (error_stage + explanation only)
+dataset: data/data_train/inspector/em1_inspector_sft_train.jsonl
+val_dataset: []  # Can add validation split if needed
+dataset_num_proc: 8  # Parallel data processing
+max_length: 8192  # Maximum sequence length (inspector responses are concise)
+lazy_tokenize: true  # Skip dataset statistics to avoid compatibility issues
+
+# Packing for efficiency (requires flash_attn)
+packing: false
+
+# ========================
+# Training Arguments - Full Fine-tuning
+# ========================
+# Compute & Memory
+bf16: true
+fp16: false
+gradient_checkpointing: true
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+
+# Batch size & Gradient accumulation
+# Optimized for 4 GPUs
+per_device_train_batch_size: 8
+per_device_eval_batch_size: 4
+gradient_accumulation_steps: 2  # Effective batch = 4 * 8 * 2 = 64
+
+# Learning rate & Optimization
+# Standard SFT learning rate for full fine-tuning
+learning_rate: 5.0e-6  # Higher than GRPO's 3.0e-6
+lr_scheduler_type: cosine
+warmup_ratio: 0.1
+weight_decay: 0.01
+max_grad_norm: 1.0
+
+# Optimizer settings for full fine-tuning
+optim: adamw_torch
+adam_beta1: 0.9
+adam_beta2: 0.999
+adam_epsilon: 1.0e-8
+
+# Training duration - Cold start for GRPO
+# Optional SFT uses its own input and epoch count.
+num_train_epochs: 2
+max_steps: -1  # -1 means use num_train_epochs
+save_steps: 50
+save_total_limit: 1
+
+# ========================
+# Evaluation & Logging
+# ========================
+do_eval: false  # No validation for SFT
+eval_strategy: "no"
+save_strategy: steps
+logging_steps: 1  # Log every step for frequent TensorBoard updates
+logging_first_step: true
+logging_strategy: steps
+
+# ========================
+# Output & Checkpointing
+# ========================
+output_dir: checkpoints/Qwen3-4B-Instruct-Inspector-SFT
+overwrite_output_dir: false
+save_only_model: false
+
+# ========================
+# Reporting & Logging
+# ========================
+report_to:
+  - tensorboard
+log_level: info
+
+# ========================
+# System & Performance
+# ========================
+seed: 42
+data_seed: 42  # Seed for data shuffling - enables shuffling every epoch
+dataloader_num_workers: 4
+dataloader_pin_memory: true
+dataloader_drop_last: false  # Keep all samples
+ddp_find_unused_parameters: false
+
+# DeepSpeed configuration for full fine-tuning
+# ZeRO-2 is faster and sufficient for 4B models
+deepspeed: cfg/deepspeed/ds_config_zero2.json
+
+# ========================
+# Advanced Options
+# ========================
+# Model saving - save full model for GRPO initialization
+save_safetensors: true
+
+# Resume from checkpoint (if needed)

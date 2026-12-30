@@ -1,0 +1,40 @@
+# ========================================
+# Planner Inference-Only Evaluation
+# Dataset: MuSiQue development questions
+# No judge model, just raw inference output
+# ========================================
+
+model: Qwen/Qwen3-4B-Instruct-2507
+ckpt_dir: checkpoints/Planner-GRPO-Eval
+torch_dtype: bfloat16
+use_hf: true
+
+# Dataset
+val_dataset: data/data_conversation/musique/planner_test.jsonl
+
+# Inference Backend
+infer_backend: vllm
+
+# vLLM Settings (single GPU)
+vllm_gpu_memory_utilization: 0.85
+vllm_max_model_len: 8192
+vllm_max_num_seqs: 256
+vllm_tensor_parallel_size: 1  # Use 1 GPU
+
+# Generation Parameters
+max_new_tokens: 512
+temperature: 0.7
+top_k: 0
+top_p: 0.9
+repetition_penalty: 1.0
+num_beams: 1
+
+# Stop tokens
+stop_words: ["<|im_end|>", "<|endoftext|>"]
+
+# Disable judge evaluation (inference only)
+use_judge: false
+use_batch_judge: false
+
+# Misc
+seed: 42

@@ -1,0 +1,76 @@
+# Optional Solver LoRA experiment.
+model: Qwen/Qwen2.5-7B-Instruct
+model_revision: main
+torch_dtype: bfloat16
+attn_impl: flash_attn
+train_type: lora
+use_hf: true
+lora_rank: 8
+lora_alpha: 32
+lora_dropout: 0.05
+dataset: data/data_train/grpo/grpo_25000_v1_messages.jsonl
+dataset_num_proc: 16
+max_length: 8192
+vllm_mode: colocate
+vllm_tensor_parallel_size: 2
+vllm_enable_lora: true
+sleep_level: 1
+rlhf_type: grpo
+reward_funcs:
+- format_reward
+- accuracy_reward
+- relevance_reward
+reward_weights:
+- 1.0
+- 1.0
+- 1.0
+num_beams: 1
+temperature: 1.0
+top_k: 20
+top_p: 0.9
+repetition_penalty: 1.0
+bf16: true
+gradient_checkpointing: true
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+num_train_epochs: 1
+max_steps: -1
+warmup_ratio: 0.1
+learning_rate: 5.0e-06
+lr_scheduler_type: cosine
+per_device_train_batch_size: 4
+per_device_eval_batch_size: 4
+gradient_accumulation_steps: 8
+max_grad_norm: 1.0
+weight_decay: 0.01
+do_eval: false
+eval_strategy: 'no'
+use_vllm: true
+vllm_gpu_memory_utilization: 0.5
+vllm_max_model_len: 8192
+deepspeed: cfg/deepspeed/ds_config_zero2.json
+output_dir: checkpoints/Qwen2.5-7B-Instruct-GRPO-LoRA
+overwrite_output_dir: false
+logging_steps: 1
+logging_first_step: true
+logging_strategy: steps
+log_level: info
+log_completions: false
+save_strategy: steps
+save_steps: 100
+save_total_limit: 1
+report_to:
+- tensorboard
+logging_nan_inf_filter: false
+seed: 42
+dataloader_num_workers: 8
+dataloader_pin_memory: true
+ddp_find_unused_parameters: false
+hub_model_id: null
+hub_strategy: every_save
+push_to_hub: false
+num_gpus: 4
+num_generations: 4
+max_completion_length: 512
+target_modules:
+- all-linear

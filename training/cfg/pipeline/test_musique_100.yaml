@@ -1,0 +1,29 @@
+# ========================================
+# Pipeline Test Configuration - Musique 100 Questions
+# Plan → Retrieve → Execute workflow
+# First 100 records from the shuffled development file.
+# ========================================
+
+# Server Configuration
+planner_port: 8001
+solver_port: 8002
+retriever_port: 8010
+
+# Generation Parameters
+max_new_tokens: 512
+temperature: 0.7
+top_p: 0.9
+
+# Retrieval Configuration
+retrieval_top_k: 10
+
+# Dataset
+eval_dataset: data/data_conversation/pipeline/musique_test_100.jsonl
+# Source dataset with supporting facts
+source_dataset: data/data_conversation/musique/test.jsonl
+
+# Output
+output_dir: data/output/pipeline/musique_test_100
+
+# Logging
+log_level: INFO

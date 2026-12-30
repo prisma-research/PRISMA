@@ -1,0 +1,86 @@
+# ========================================
+# Retriever Evaluation Configuration for Pre-generated Planner Outputs
+# ========================================
+# This config is for evaluating retrieval and judge performance when you already
+# have planner outputs. It only launches retriever and judge servers, not planner.
+
+# Supply --dataset questions.jsonl --planner-outputs planner.jsonl.
+# Each planner row contains a unique question and a list of subquestion strings.
+pregenerated: true
+planners: {}
+
+# Output directory base path
+output_dir: data/output/retriever/eval_pregenerated
+
+# Retriever server configuration
+retriever_server: http://localhost:8010
+
+# ========================================
+# Server Launch Configuration
+# ========================================
+# Only launch retriever and judge servers, no planner servers
+server_launch:
+  enabled: true
+  cleanup_servers: false  # Set to true to kill servers after eval
+
+  # Retriever server (FastAPI)
+  retriever:
+    port: 8010
+    device: cpu
+
+  # Judge server (vLLM via swift deploy)
+  judge:
+    model: Qwen/Qwen3-30B-A3B-Instruct-2507
+    port: 8000
+    cuda_devices: "1"
+    infer_backend: vllm
+    torch_dtype: bfloat16
+    use_hf: true
+    vllm_gpu_memory_utilization: 0.90
+    vllm_max_model_len: 8192
+    vllm_max_num_seqs: 64
+    vllm_enable_prefix_caching: true
+
+  # NO planner servers needed since we're using pre-generated outputs
+
+# ========================================
+# Judge model configuration
+# ========================================
+judge:
+  model: Qwen3-30B-A3B-Instruct-2507
+  port: 8000
+
+# ========================================
+# Retrieval parameters
+# ========================================
+retrieval:
+  top_k: 20
+  nprobe: 128
+  rerank: true
+  hybrid_alpha: 0.65
+
+# ========================================
+# Evaluation settings
+# ========================================
+evaluation:
+  match_method: title
+  deduplicate: true
+
+# ========================================
+# Worker configuration
+# ========================================
+workers:
+  retrieval: 4
+  judge: 4
+
+# ========================================
+# Retry configuration
+# ========================================
+retry:
+  max_retries: 3
+  base_delay: 2.0
+  max_delay: 30.0
+  backoff_factor: 2.0
+
+# Logging
+log_level: INFO

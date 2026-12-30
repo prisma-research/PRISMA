@@ -1,0 +1,25 @@
+name: prisma-training
+channels:
+  - pkgs/main
+  - conda-forge
+  - defaults
+
+dependencies:
+  - python=3.12
+  # System-level dependencies
+  - cmake
+  - git
+  - git-lfs
+
+  # The vLLM wheel pins its compatible PyTorch build.
+  # Core scientific computing
+  - scipy>=1.11.4
+  - matplotlib>=3.6.0
+  - pillow>=9.0.0
+  - numba
+  - scikit-learn
+
+  # Install remaining packages via pip
+  - pip
+  - pip:
+    - -r requirements.txt

@@ -1,0 +1,117 @@
+{
+  "release": "Ameame1002/PRISMA",
+  "shared": {
+    "base_model": "Qwen3-4B-Instruct",
+    "algorithm": "GRPO",
+    "full_parameter": true,
+    "epsilon": 0.2,
+    "temperature": 1.0,
+    "top_k": 20,
+    "top_p": 0.9,
+    "corpus": "DPR Wikipedia (21M passages)",
+    "retriever": "BGE-M3",
+    "reranker": "BGE-reranker-v2-m3",
+    "judge": "Qwen3-30B-A3B-Instruct-2507"
+  },
+  "agents": {
+    "Planner": {
+      "stage": 1,
+      "training_procedure": "grpo",
+      "prompts": 8563,
+      "epochs": 2,
+      "gpus": 2,
+      "batch_per_device": 4,
+      "gradient_accumulation": 64,
+      "sampled": 8,
+      "used": 8,
+      "global_batch": 512,
+      "aggregation": "sequence_mean",
+      "kl_beta": 0.04,
+      "learning_rate": 1e-6,
+      "lr_scheduler": "cosine",
+      "warmup_ratio": 0.1,
+      "optimizer": "adamw",
+      "max_completion_length": 256,
+      "effective_samples": 68504,
+      "steps": 266,
+      "reward": {
+        "format": 1.0,
+        "count": 2.0,
+        "judge": 0.5,
+        "criteria": [
+          "qualifier_preservation",
+          "entity_binding",
+          "disambiguation",
+          "dependency_logic"
+        ]
+      }
+    },
+    "Solver": {
+      "stage": 1,
+      "training_procedure": "grpo",
+      "prompts": 20000,
+      "epochs": 1,
+      "gpus": 4,
+      "batch_per_device": 4,
+      "gradient_accumulation": 32,
+      "sampled": 8,
+      "used": 8,
+      "global_batch": 512,
+      "aggregation": "sequence_mean",
+      "kl_beta": 0.04,
+      "learning_rate": 3e-6,
+      "lr_scheduler": "cosine",
+      "warmup_ratio": 0.1,
+      "optimizer": "adamw",
+      "max_completion_length": 512,
+      "effective_samples": 160000,
+      "steps": 312,
+      "reward": {
+        "format": 1.0,
+        "accuracy": 1.0,
+        "relevance": 1.0,
+        "citation": {"exact": 1.0, "partial": 0.5, "disjoint": 0.0}
+      }
+    },
+    "Inspector": {
+      "stage": 2,
+      "training_procedure": "sft_then_grpo",
+      "frozen": ["Planner", "Solver"],
+      "sft": {
+        "examples": 4937,
+        "epochs": 2,
+        "gpus": 1,
+        "batch_per_device": 1,
+        "gradient_accumulation": 16,
+        "steps": 617,
+        "learning_rate": 1e-5,
+        "optimizer": "adafactor",
+        "max_length": 4096
+      },
+      "prompts": 2642,
+      "max_none": 900,
+      "errors": 1742,
+      "epochs": 1.0,
+      "effective_epochs": 0.303,
+      "gpus": 1,
+      "batch_per_device": 8,
+      "gradient_accumulation": 4,
+      "sampled": 8,
+      "used": 8,
+      "global_batch": 32,
+      "aggregation": "global_token_mean",
+      "kl_beta": 0.0,
+      "learning_rate": 3e-6,
+      "lr_scheduler": "linear",
+      "warmup_steps": 0,
+      "optimizer": "adafactor",
+      "max_completion_length": 200,
+      "effective_samples": 6400,
+      "steps": 200,
+      "reward": {
+        "stage_match_reward": 1.0,
+        "range": [-1.0, 1.2]
+      }
+    }
+  }
+}

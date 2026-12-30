@@ -1,0 +1,151 @@
+# ========================================
+# Comprehensive Retriever Evaluation Configuration
+# ========================================
+
+# Output directory base path
+# Results will be saved as: {output_dir}/{timestamp}/{method}/{dataset}/
+# Methods: direct, annotated, base, grpo, etc.
+output_dir: data/output/retriever
+
+# Retriever server configuration
+retriever_server: http://localhost:8010
+
+# ========================================
+# Server Launch Configuration
+# ========================================
+# Controls automatic server launching before evaluation
+server_launch:
+  enabled: true
+  cleanup_servers: false  # Set to true to kill servers after eval
+
+  # Retriever server (FastAPI)
+  retriever:
+    port: 8010
+    device: cpu
+
+  # Judge server (vLLM via swift deploy)
+  judge:
+    model: Qwen/Qwen3-30B-A3B-Instruct-2507
+    port: 8000
+    cuda_devices: "1"
+    infer_backend: vllm
+    torch_dtype: bfloat16
+    use_hf: true
+    vllm_gpu_memory_utilization: 0.90
+    vllm_max_model_len: 8192
+    vllm_max_num_seqs: 64
+    vllm_enable_prefix_caching: true
+
+  # Default settings for planner servers
+  planner_defaults:
+    infer_backend: vllm
+    torch_dtype: bfloat16
+    use_hf: true
+    vllm_max_model_len: 4096
+    vllm_max_num_seqs: 128
+    vllm_enable_prefix_caching: true
+
+# ========================================
+# Datasets to evaluate
+# ========================================
+# Each dataset needs:
+#   - path: Path to the test JSONL file
+#   - has_human_subquestions: Whether human-annotated subquestions are available
+#   - retrieval_modes: List of retrieval modes to evaluate (optional, defaults to all)
+#       - "direct": Use the original multi-hop question directly for retrieval
+#       - "decomposed": Use planner-decomposed subquestions for retrieval
+#       - "annotated": Use human-annotated subquestions (requires has_human_subquestions: true)
+datasets:
+  musique:
+    path: data/data_conversation/pipeline/musique_test.jsonl
+    has_human_subquestions: false
+    retrieval_modes:
+#      - direct
+      - decomposed
+#  hotpotqa:
+#    path: data/data_conversation/pipeline/hotpotqa_test.jsonl
+#    has_human_subquestions: false
+#    retrieval_modes:
+#      - direct
+#      - decomposed
+#  two_wiki:
+#    path: data/data_conversation/pipeline/two_wiki_test.jsonl
+#    has_human_subquestions: false
+#    retrieval_modes:
+#      - direct
+#      - decomposed
+#  singlehop:
+#    path: data/data_conversation/single_hop_musique/subquestions_annotated_1_1000_complete.jsonl
+#    has_human_subquestions: true
+#    retrieval_modes:
+#      - direct
+#      - annotated  # Uses human-annotated subquestions
+
+# ========================================
+# Planner models to evaluate
+# ========================================
+# Each planner needs:
+#   - model: Model name for API calls
+#   - model_path: (optional) Full path to model checkpoint (relative to project root)
+#   - port: vLLM server port
+#   - output_name: Name used in output directory (e.g., "base", "grpo")
+#   - cuda_devices: (optional) CUDA_VISIBLE_DEVICES for launching
+#   - vllm_gpu_memory_utilization: (optional) GPU memory fraction
+planners:
+#  base:
+#    model: Qwen/Qwen3-4B-Instruct-2507
+#    port: 8003
+#    output_name: base
+#    cuda_devices: "0"
+#    vllm_gpu_memory_utilization: 0.30
+  grpo:
+    model_path: checkpoints/Planner-GRPO-Retrieval
+    port: 8001
+    output_name: grpo
+    cuda_devices: "0"
+    vllm_gpu_memory_utilization: 0.50
+
+# ========================================
+# Judge model configuration
+# ========================================
+judge:
+  model: Qwen3-30B-A3B-Instruct-2507
+  port: 8000
+
+# ========================================
+# Retrieval parameters
+# ========================================
+retrieval:
+  top_k: 20
+  nprobe: 128
+  rerank: true
+  hybrid_alpha: 0.65
+
+# ========================================
+# Evaluation settings
+# ========================================
+evaluation:
+  match_method: title
+  deduplicate: true
+  per_iteration_analysis: true
+
+# ========================================
+# Worker configuration
+# ========================================
+# Reduced retrieval workers to avoid server overload and timeouts
+workers:
+  retrieval: 4
+  planner: 4
+  judge: 4
+
+# ========================================
+# Retry configuration
+# ========================================
+retry:
+  max_retries: 3
+  base_delay: 2.0
+  max_delay: 30.0
+  backoff_factor: 2.0
+
+# Logging
+log_level: INFO

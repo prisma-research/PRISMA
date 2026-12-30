@@ -1,0 +1,32 @@
+# ========================================
+# Solver Judge Server Configuration
+# For GRPO training reward computation
+# Uses 2 GPUs with tensor parallelism
+# ========================================
+
+# Model
+model: Qwen/Qwen3-30B-A3B-Instruct-2507
+use_hf: true
+torch_dtype: bfloat16
+
+# Server
+host: "0.0.0.0"
+port: 8000
+
+# vLLM Backend Settings (optimized for high throughput with TP=2)
+infer_backend: vllm
+vllm_tensor_parallel_size: 2       # Use 2 GPUs with tensor parallelism
+vllm_max_model_len: 8192           # Full context length
+vllm_max_num_seqs: 64              # Max concurrent sequences
+vllm_gpu_memory_utilization: 0.90  # Use 90% GPU memory for KV cache
+vllm_enforce_eager: false          # Use CUDA graphs for speed
+vllm_enable_prefix_caching: true   # Cache common prefixes (judge prompts)
+
+# GPU assignment (2 GPUs for judge server)
+cuda_visible_devices: "2,3"
+
+# Notes:
+# - 30B model with TP=2 splits across 2 H100 GPUs (~30GB per GPU)
+# - Remaining ~65GB per GPU for KV cache can handle many concurrent sequences
+# - enable_prefix_caching helps since all judge calls share same system prompt
+# - Training will use GPU 0,1 while judge uses GPU 2,3

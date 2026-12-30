@@ -1,0 +1,106 @@
+# Vector Ingestion Configuration
+
+# Encoder model configuration
+encoder:
+  # Model name from HuggingFace (BGE-M3)
+  model_name: BAAI/bge-m3
+
+  # Batch size for encoding (increased for better GPU utilization)
+  batch_size: 512
+
+  # Device for encoding (cuda, mps, cpu)
+  device: cuda  # Auto-detect
+
+  # Use FP16 for faster encoding on GPU
+  use_fp16: true
+
+  # Normalize embeddings
+  normalize_embeddings: true
+
+  # Maximum sequence length
+  max_length: 512
+
+# Input data configuration
+data:
+  # Input file path (under data/)
+  input_file: psgs_w100.tsv
+
+  # TSV column names
+  id_column: id
+  text_column: text
+  title_column: title
+
+  # Optional: limit number of passages to process (null for all)
+  # For sanity check, set to small number like 2000
+  limit: null  # Set to null to process all passages
+
+  # Skip first N passages
+  skip: 0
+
+  # Chunk size: split into multiple separate indices (null for single index)
+  # Recommended: 1000000-5000000 for parallel processing
+  # Example: Set to 1000000 to create indices of 1M passages each
+  chunk_size: null
+
+# FAISS index configuration
+index:
+  # Index type: flat, ivf, hnsw
+  # - flat: Exact search (L2 or inner product)
+  # - ivf: Inverted file index with clustering
+  # - hnsw: Hierarchical Navigable Small World graph
+  index_type: ivf
+
+  # Metric type: l2, ip (inner product), cosine
+  metric_type: ip
+
+  # GPU configuration
+  # Note: GPU only benefits 'flat' index type. IVF/HNSW use CPU insertion automatically.
+  use_gpu: true  # Use GPU for index building (requires faiss-gpu)
+  gpu_id: 0      # GPU device ID
+
+  # GPU chunk size: number of vectors to process on GPU at once (flat indices only)
+  # Smaller values use less RAM during GPU->CPU transfer but slower overall
+  # Recommended: 1000000-2000000 for large datasets (>10M vectors)
+  # Default: 2000000 (2M vectors)
+  gpu_chunk_size: 1000000
+
+  # IVF parameters (only used if index_type=ivf)
+  ivf:
+    seed: 42  # Reproducible sampling for IVF training
+    nlist: 4096  # Number of clusters
+    nprobe: 128   # Number of clusters to search
+
+  # HNSW parameters (only used if index_type=hnsw)
+  hnsw:
+    M: 32          # Number of connections per layer
+    efConstruction: 200  # Size of dynamic candidate list during construction
+    efSearch: 64   # Size of dynamic candidate list during search
+
+# Output configuration
+output:
+  # Output directory (under data/)
+  output_dir: vector
+
+  # Output filenames
+  index_file: faiss_index.bin
+  metadata_file: passages_metadata.jsonl
+  config_file: index_config.json
+  sparse_file: sparse_weights.npz   # Sparse representations (CSR matrix)
+
+  # Save interval for adding embeddings to index (increased for speed)
+  save_interval: 50000
+
+  # Checkpoint interval: save embeddings every N passages during encoding
+  # Allows resuming if interrupted. Checkpoints are auto-deleted on success.
+  checkpoint_interval: 100000
+
+  # Resume from checkpoint if available
+  resume: true
+
+# Logging
+logging:
+  # Show progress bar
+  show_progress: true
+
+  # Log every N batches
+  log_interval: 100

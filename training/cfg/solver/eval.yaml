@@ -1,0 +1,38 @@
+# ========================================
+# MS-Swift Inference Configuration
+# ========================================
+
+model: Qwen/Qwen3-4B-Instruct-2507
+  #Qwen/Qwen3-4B-Instruct-2507
+# ckpt_dir: checkpoints/.../checkpoint-xxx  # Use this for LoRA checkpoints
+torch_dtype: bfloat16
+use_hf: true
+# Dataset (use project-relative paths)
+template_version: grpo
+val_dataset: data/data_conversation/musique/test.jsonl
+  # Options:
+  # - data/data_conversation/singlehop_2293/test.jsonl (2293 single-hop questions)
+  # - data/data_conversation/multihop_1000/test.jsonl (1000 multi-hop questions)
+
+# Inference Backend
+infer_backend: vllm
+
+# vLLM Settings (Multi-GPU - Auto detect all GPUs)
+vllm_gpu_memory_utilization: 0.9
+vllm_max_model_len: 8192
+vllm_max_num_seqs: 256
+vllm_tensor_parallel_size: -1  # -1 = auto-detect and use all available GPUs
+# Generation Parameters
+max_new_tokens: 512
+temperature: 0.7
+top_k: 0
+top_p: 0.9
+repetition_penalty: 1.0
+num_beams: 1
+
+# Stop tokens
+stop_words: ["<|im_end|>", "<|endoftext|>"]
+
+
+# Misc
+seed: 42

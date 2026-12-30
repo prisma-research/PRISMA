@@ -1,0 +1,25 @@
+# ========================================
+# Judge Server Configuration
+# For GRPO training reward computation
+# ========================================
+
+# Model
+model: Qwen/Qwen3-30B-A3B-Instruct-2507
+use_hf: true
+torch_dtype: bfloat16
+
+# Server
+host: "127.0.0.1"
+port: 8000
+
+# vLLM Backend Settings (optimized for high throughput)
+infer_backend: vllm
+vllm_tensor_parallel_size: 1
+vllm_max_model_len: 8192           # Full context length
+vllm_max_num_seqs: 64              # Max concurrent sequences
+vllm_gpu_memory_utilization: 0.90  # Use 90% GPU memory for KV cache
+vllm_enforce_eager: false          # Use CUDA graphs for speed
+vllm_enable_prefix_caching: true   # Cache common prefixes (judge prompts)
+
+# Planner GRPO uses devices 0 to 3. Override this placement for a separate host.
+cuda_visible_devices: "4"

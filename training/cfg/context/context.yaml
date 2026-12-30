@@ -1,0 +1,18 @@
+# ========================================
+# Context Manager Configuration
+# ========================================
+
+# Trajectory Store
+trajectory:
+  output_dir: "data/output/trajectories"
+  sync_writes: true  # Force sync on every write
+  compress_on_complete: false
+
+# Evidence Store
+evidence:
+  max_facts_per_question: 100
+  similarity_threshold: 0.8
+
+# Logging
+log_events: true
+log_level: INFO

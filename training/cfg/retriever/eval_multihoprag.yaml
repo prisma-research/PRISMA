@@ -1,0 +1,54 @@
+# Build with python -m src.preprocess.corpus.ingest --config pipeline/ingestion_multihoprag
+# Evaluation rows need question and gold_doc or supporting_facts with titles.
+
+# Output directory
+output_dir: data/output/retriever/multihoprag
+
+# Retriever server configuration
+retriever_server: http://localhost:8010
+
+# Server launch configuration
+server_launch:
+  enabled: true
+  cleanup_servers: false
+
+  # Retriever server (FastAPI) with MultiHopRAG corpus
+  retriever:
+    port: 8010
+    device: cuda
+    config: retriever/multihoprag  # Use MultiHopRAG retriever config
+
+# Dataset to evaluate
+datasets:
+  multihoprag:
+    path: data/data_conversation/main/multihoprag_test.jsonl
+    has_human_subquestions: false
+    retrieval_modes:
+      - direct  # Use original multi-hop question for retrieval
+
+# Retrieval parameters (adjusted for small corpus)
+retrieval:
+  top_k: 10      # Return top-10 documents
+  nprobe: null   # Not applicable for flat index
+  rerank: true   # Enable cross-encoder reranking
+  hybrid_alpha: 0.65  # 65% dense + 35% sparse
+
+# Evaluation settings
+evaluation:
+  match_method: title  # Match by document title
+  deduplicate: true    # Remove duplicate documents
+  per_iteration_analysis: false  # No multi-hop iterations for direct retrieval
+
+# Worker configuration
+workers:
+  retrieval: 8  # Concurrent retrieval requests
+
+# Retry configuration
+retry:
+  max_retries: 3
+  base_delay: 1.0
+  max_delay: 10.0
+  backoff_factor: 2.0
+
+# Logging
+log_level: INFO
